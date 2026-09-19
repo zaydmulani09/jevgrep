@@ -1,5 +1,9 @@
 # jevgrep
 
+```bash
+pip install git+https://github.com/zaydmulani09/jevgrep
+```
+
 **Semantic code search that feels like grep.** Ask in plain English —
 `"where's the auth check before writing to the db"` — and get back ranked
 `file:line` matches by *meaning*, not exact text. One network call, no
