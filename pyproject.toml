@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "jevgrep"
+version = "0.1.0"
+description = "Instant semantic code search: local keyword shortlist, meaning-ranked by TypeSafe Jev."
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+authors = [{ name = "Zayd Mulani" }]
+keywords = ["grep", "semantic-search", "code-search", "cli", "jev", "cloudflare"]
+dependencies = [
+    "requests>=2.28",
+    "python-dotenv>=1.0",
+]
+
+[project.urls]
+Homepage = "https://github.com/zaydmulani09/jevgrep"
+Repository = "https://github.com/zaydmulani09/jevgrep"
+
+[project.scripts]
+jevgrep = "jevgrep.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["jevgrep*"]

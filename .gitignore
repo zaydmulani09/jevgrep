@@ -1,0 +1,12 @@
+.env
+# demo repo cloned for the README benchmark (kept out of the tree)
+jevgrep-demo/
+../jevgrep-demo/
+__pycache__/
+*.pyc
+*.egg-info/
+build/
+dist/
+.venv/
+venv/
+.pytest_cache/
