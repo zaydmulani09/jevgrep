@@ -4,8 +4,8 @@
 pip install git+https://github.com/zaydmulani09/jevgrep
 ```
 
-**Semantic code search that feels like grep.** Ask in plain English —
-`"where's the auth check before writing to the db"` — and get back ranked
+**Semantic code search that feels like grep.** Ask in plain English,
+`"where's the auth check before writing to the db"`, and get back ranked
 `file:line` matches by *meaning*, not exact text. One network call, no
 loading spinner.
 
@@ -19,7 +19,7 @@ api/handlers.py:92    31.0%  session.commit()
 
 ## Why it's fast
 
-Naive semantic search embeds or LLM-scores the *whole repo* on every query —
+Naive semantic search embeds or LLM-scores the *whole repo* on every query,
 slow and expensive. jevgrep uses two stages:
 
 1. **Local candidate pass (instant).** [ripgrep](https://github.com/BurntSushi/ripgrep)
@@ -30,25 +30,25 @@ slow and expensive. jevgrep uses two stages:
 2. **One semantic re-rank.** The shortlist goes to
    [TypeSafe's **Jev**](https://openrouter.ai/typesafe/jev-1.13) model via
    [OpenRouter's Decisions API](https://openrouter.ai/typesafe) in a **single
-   batched call** — each candidate is one option of a `choice` question scored
+   batched call**: each candidate is one option of a `choice` question scored
    against your query. Jev is a "System One" classifier (fast, typed,
-   calibrated), *not* a chat LLM, so it isn't called through `/chat/completions`
-   — it has its own `/decisions` endpoint. The returned per-option
+   calibrated), *not* a chat LLM, so it isn't called through `/chat/completions`;
+   it has its own `/decisions` endpoint. The returned per-option
    probabilities are your ranking.
 
 **Why this split:** keyword matching is great at recall, terrible at intent
 ("auth" ≠ the *auth check before a write*). A full-repo embedding index would
 give better recall but costs an index build + storage + staleness on every edit.
 Ripgrep needs no index and is always current, and Jev supplies the intent
-ranking the keyword pass can't — you get semantic quality at grep latency
+ranking the keyword pass can't; you get semantic quality at grep latency
 without maintaining an index.
 
 ## Install
 
 ```bash
-pip install -e .        # from a clone
-# or, once published:
-pip install jevgrep
+pip install git+https://github.com/zaydmulani09/jevgrep
+# or from a clone:
+pip install -e .
 ```
 
 Requires Python 3.9+. [ripgrep](https://github.com/BurntSushi/ripgrep) is
@@ -70,17 +70,17 @@ OPENROUTER_API_KEY=...
 ```
 
 `.env` is auto-loaded from the repo you search or the current directory. Real
-environment variables override it. `.env` is gitignored — don't commit it.
+environment variables override it. `.env` is gitignored; don't commit it.
 
 ### Getting the key (if you don't have one yet)
 
-1. Sign up at <https://openrouter.ai> — no credit card required, and new
+1. Sign up at <https://openrouter.ai>; no credit card required, and new
    accounts get a small amount of **free credit**.
 2. Go to **<https://openrouter.ai/keys>** → **Create Key** → copy it once.
 3. Paste it into `.env` as `OPENROUTER_API_KEY`.
 
 Jev 1.13 is cheap (~$0.042 per million input tokens, output free), so a query's
-tiny shortlist costs a fraction of a cent — the free credit covers plenty.
+tiny shortlist costs a fraction of a cent; the free credit covers plenty.
 
 ## Usage
 
@@ -98,7 +98,7 @@ jevgrep "auth check" --dry-run                   # local shortlist only, no API 
 | `-p, --path DIR` | repo root to search (default: cwd) |
 | `-n, --limit N` | results to display (default: 10) |
 | `-c, --candidates N` | shortlist size sent to Jev (default: 30, keep ≤50) |
-| `--dry-run` | show the local candidate shortlist and stop — no key needed |
+| `--dry-run` | show the local candidate shortlist and stop; no key needed |
 | `--json` | emit JSON `[{path, line, score, text}]` |
 | `--model ID` | override the model id (default `typesafe/jev-1.13`) |
 | `--no-color` | disable ANSI color |
@@ -138,12 +138,12 @@ shortlist is capped at ~50 short candidates.
 
 ## Why this beats grep (real demo)
 
-Run against a real [Flask](https://github.com/pallets/flask) checkout — a repo
+Run against a real [Flask](https://github.com/pallets/flask) checkout, a repo
 that actually loads env vars and parses config files.
 
 ### Query: `"where do we load environment variables"`
 
-**jevgrep** — the real env-loading code, ranked by intent:
+**jevgrep**: the real env-loading code, ranked by intent:
 
 ```
 flask/cli.py:701    27.0%  """Load "dotenv" files to set environment variables. A given path takes
@@ -158,15 +158,15 @@ flask/cli.py:521    11.0%  "Load environment variables from this file, taking pr
 $ rg -i "load environment variables"     # grep the query words
 flask/cli.py:521:  "Load environment variables from this file, taking precedence over"
 flask/cli.py:559:  If installed, python-dotenv will be used to load environment variables
-# 2 hits, both docstrings — misses the mechanism entirely
+# 2 hits, both docstrings; misses the mechanism entirely
 
 $ rg "os\.environ"                        # grep the real symbol (you had to know it)
-# 14 hits across app.py, helpers.py, config.py, cli.py — NO ranking, eyeball them all
+# 14 hits across app.py, helpers.py, config.py, cli.py; NO ranking, eyeball them all
 ```
 
 ### Query: `"where do we parse the config file"`
 
-**jevgrep** — pulls the actual parse line to the top, all in `config.py`:
+**jevgrep**: pulls the actual parse line to the top, all in `config.py`:
 
 ```
 flask/config.py:209  68.0%  exec(compile(config_file.read(), filename, "exec"), d.__dict__)   ← from_pyfile
@@ -178,10 +178,10 @@ flask/config.py:273   3.0%  app.config.from_file("config.toml", load=tomllib.loa
 
 ```
 $ rg "parse config file"
-# 0 hits — those words never co-occur in the code
+# 0 hits; those words never co-occur in the code
 ```
 
-The `#1` result (`config.py:209`) contains none of the query words — no "parse",
+The `#1` result (`config.py:209`) contains none of the query words; no "parse",
 no "config file". grep can't reach it. jevgrep ranks it first because that's the
 line that *actually reads and executes the config file*. That's text match losing
 to meaning.
